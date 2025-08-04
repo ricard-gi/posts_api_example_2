@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:3000/api
+
+
+# CREAR USUARIO
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Fernanda",
+  "email": "fernanda@example.com"
+}
+
+
+### 
+GET {{baseUrl}}/users
+
+### Crear post para usuario
+# (Opcional) Crear post ya con fechas
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "title": "Octubre",
+  "content": "Post de prueba para octubre",
+  "userId": 6,
+  "publishedAt": "2025-10-01",
+  "expiresAt": "2025-10-30"
+}
+
+###
+# consulta posts visibles  en el 15 de septiembre
+GET {{baseUrl}}/posts/published?date=2025-09-10
+Content-Type: application/json
+
+
+###
+# tags
+GET {{baseUrl}}/tags
+Content-Type: application/json
+
+###
+# crea tags
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{
+  "name":"piscina"
+}
+
+
+###
+# añade tags a post
+POST {{baseUrl}}/posts/64/tags
+Content-Type: application/json
+
+{
+  "tagIds":[3,7]
+}

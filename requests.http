@@ -1,0 +1,199 @@
+@baseUrl = http://localhost:3000/api
+
+###
+# 1) LISTADOS BÁSICOS (con include)
+GET {{baseUrl}}/users
+GET {{baseUrl}}/posts
+
+###
+# 2) PAGINACIÓN (limit & offset)
+GET {{baseUrl}}/users?limit=2&offset=0
+GET {{baseUrl}}/users?limit=2&offset=2
+GET {{baseUrl}}/posts?limit=3&offset=0
+
+###
+# 3) BÚSQUEDA POR NOMBRE/TÍTULO (q)
+GET {{baseUrl}}/users?q=Ana
+GET {{baseUrl}}/posts?q=Sequelize
+
+###
+# 4) FILTRO POR AUTOR (userId)
+GET {{baseUrl}}/posts?author=1
+
+###
+# 5) OBTENER POR ID (con include)
+GET {{baseUrl}}/users/1
+GET {{baseUrl}}/posts/1
+
+###
+# 6) CREAR USUARIO
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Sofía Méndez",
+  "email": "sofia@example.com"
+}
+
+###
+# 7) CREAR POST (userId existente)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "title": "Include avanzado",
+  "content": "Usando where dentro del include y required=false",
+  "userId": 2
+}
+
+###
+# 8) ACTUALIZAR USUARIO
+PUT {{baseUrl}}/users/1
+Content-Type: application/json
+
+{
+  "name": "Ana Torres (editado)"
+}
+
+###
+# 9) ACTUALIZAR POST
+PUT {{baseUrl}}/posts/3
+Content-Type: application/json
+
+{
+  "title": "Trucos con include() (editado)"
+}
+
+###
+# 10) ELIMINAR POST Y USUARIO
+DELETE {{baseUrl}}/posts/5
+DELETE {{baseUrl}}/users/4
+
+###
+# 11) TAGS - CRUD
+# Crear tag
+POST {{baseUrl}}/tags
+Content-Type: application/json
+
+{ "name": "javascript" }
+
+###
+# Listar tags
+GET {{baseUrl}}/tags
+
+###
+# Obtener tag por id (incluye posts)
+GET {{baseUrl}}/tags/1
+
+###
+# Actualizar tag
+PUT {{baseUrl}}/tags/1
+Content-Type: application/json
+
+{ "name": "js" }
+
+###
+# Eliminar tag
+DELETE {{baseUrl}}/tags/4
+
+###
+# 12) CASO PRÁCTICO:
+# - Crear un usuario y varios posts suyos; luego listarlos filtrando por author
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Daniel Vega",
+  "email": "daniel@example.com"
+}
+
+###
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "title": "Notas sobre Sequelize",
+  "content": "Transacciones, validaciones, scopes...",
+  "userId": 5
+}
+
+###
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "title": "Patrones en APIs REST",
+  "content": "Rutas, controladores, servicios...",
+  "userId": 5
+}
+
+###
+GET {{baseUrl}}/posts?author=5
+
+###
+# 13) ERRORES COMUNES:
+# - Crear usuario con email duplicado (debe fallar con 400)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "name": "Duplicado",
+  "email": "ana@example.com"
+}
+
+###
+# 14) TAGGING EN POSTS (N:M)
+# Reemplazar completamente los tags de un post (set)
+PUT {{baseUrl}}/posts/1/tags
+Content-Type: application/json
+
+{ "tagIds": [1, 2] }
+
+###
+# Añadir (sumar) tags a un post, sin eliminar los existentes (add)
+POST {{baseUrl}}/posts/1/tags
+Content-Type: application/json
+
+{ "tagIds": [3] }
+
+###
+# Quitar un tag concreto de un post
+DELETE {{baseUrl}}/posts/1/tags/2
+
+###
+# Ver posts asociados a un tag
+GET {{baseUrl}}/tags/1/posts
+
+###
+# 15) FILTROS POR FECHAS DE PUBLICACIÓN/CADUCIDAD
+# Publicados en una fecha concreta (YYYY-MM-DD)
+# Regla: publishedAt <= D && (expiresAt IS NULL || D < expiresAt)
+GET {{baseUrl}}/posts/published?date=2025-08-10
+
+###
+# En un rango [from, to) (YYYY-MM-DD)
+# Un post aparece si publishedAt < to y (expiresAt es NULL o expiresAt >= from)
+GET {{baseUrl}}/posts/_filters/range?from=2025-08-01&to=2025-08-31
+
+###
+# (Opcional) Crear post ya con fechas
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "title": "Programación de publicaciones",
+  "content": "Este post aparece a partir del 15/08 y caduca el 25/08",
+  "userId": 2,
+  "publishedAt": "2025-08-15T00:00:00.000Z",
+  "expiresAt": "2025-08-25T00:00:00.000Z"
+}
+
+###
+# (Opcional) Actualizar fechas de un post existente
+PUT {{baseUrl}}/posts/2
+Content-Type: application/json
+
+{
+  "publishedAt": "2025-08-03T00:00:00.000Z",
+  "expiresAt": "2025-08-20T00:00:00.000Z"
+}
